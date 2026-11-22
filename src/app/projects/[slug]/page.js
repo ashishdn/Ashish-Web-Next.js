@@ -26,7 +26,7 @@ export async function generateMetadata({ params }) {
   const project = await getProjectBySlug(resolvedParams.slug);
 
   if (!project) {
-    return { title: 'Project Not Found â€” ASHISHWEB' };
+    return { title: 'Project Not Found — ASHISHWEB' };
   }
 
   return pageMetadata({
@@ -48,11 +48,23 @@ export default async function ProjectDetailPage({ params }) {
   // Find next project
   const currentIndex = projects.findIndex((item) => item.slug === project.slug);
   const nextProject =
-    projects[(currentIndex + 1) % projects.length];
+    projects.length > 1 ? projects[(currentIndex + 1) % projects.length] : null;
+  const caseStudy = project.caseStudy || {};
+  const metaItems = [
+    { label: 'CLIENT', value: project.client },
+    { label: 'TIMELINE', value: project.duration },
+    { label: 'YEAR', value: project.year },
+    { label: 'ROLE', value: project.role },
+  ].filter((item) => item.value);
+  const caseStudySections = [
+    { title: 'Project Overview', body: caseStudy.summary },
+    { title: 'The Challenge', body: caseStudy.challenge },
+    { title: 'The Solution', body: caseStudy.solution },
+  ].filter((section) => section.body);
 
   return (
-    <article className="py-12 md:py-20 bg-gradient-to-b from-[var(--bg-secondary)] via-[var(--bg-primary)] to-[var(--bg-secondary)]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+    <article className="pt-28 pb-12 md:pt-36 md:pb-20 bg-gradient-to-b from-[var(--bg-secondary)] via-[var(--bg-primary)] to-[var(--bg-secondary)]">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-2 text-xs font-mono text-[var(--text-muted)] mb-8 overflow-x-auto whitespace-nowrap">
           <Link href="/#home" className="hover:text-[var(--text-accent)] transition-colors">
@@ -77,11 +89,11 @@ export default async function ProjectDetailPage({ params }) {
               </Badge>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)]">
                 <Globe className="w-3.5 h-3.5 text-[var(--text-accent)]" />
-                <span>{project.demoDomain}</span>
+                <span>{project.demoDomain || project.siteUrl?.replace(/^https?:\/\//i, '').split('/')[0]}</span>
               </div>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-display text-[var(--text-primary)] tracking-tight leading-[1.12] mb-5">
+            <h1 className="text-[clamp(1.6rem,6.2vw,3rem)] font-bold font-display text-[var(--text-primary)] tracking-tight leading-[1.12] mb-5 [text-wrap:balance] [overflow-wrap:normal]">
               {project.title}
             </h1>
 
@@ -90,43 +102,20 @@ export default async function ProjectDetailPage({ params }) {
             </p>
 
             {/* Project Metadata Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[var(--border-subtle)]">
-              <div>
-                <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-1">
-                  CLIENT
-                </span>
-                <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">
-                  {project.client}
-                </span>
+            {metaItems.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[var(--border-subtle)]">
+                {metaItems.map((item) => (
+                  <div key={item.label}>
+                    <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-1">
+                      {item.label}
+                    </span>
+                    <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
               </div>
-
-              <div>
-                <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-1">
-                  TIMELINE
-                </span>
-                <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">
-                  {project.duration}
-                </span>
-              </div>
-
-              <div>
-                <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-1">
-                  YEAR
-                </span>
-                <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">
-                  {project.year}
-                </span>
-              </div>
-
-              <div>
-                <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-1">
-                  ROLE
-                </span>
-                <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">
-                  {project.role}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -138,7 +127,7 @@ export default async function ProjectDetailPage({ params }) {
                 key={idx}
                 className="card-base p-5 sm:p-6 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs text-center"
               >
-                <span className="block font-display font-extrabold text-2xl sm:text-3xl text-[var(--text-accent)] mb-1">
+                <span className="block font-display font-bold text-2xl sm:text-3xl text-[var(--text-accent)] mb-1">
                   {metric.value}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -153,43 +142,28 @@ export default async function ProjectDetailPage({ params }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
           {/* Main Case Study Body (8 cols) */}
           <div className="lg:col-span-8 space-y-8">
-            {/* Overview */}
-            <div className="card-base p-7 sm:p-9 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs">
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-4">
-                Executive Overview
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                {project.caseStudy.summary}
-              </p>
-            </div>
-
-            {/* The Challenge */}
-            <div className="card-base p-7 sm:p-9 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs">
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-4">
-                The Engineering Challenge
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                {project.caseStudy.challenge}
-              </p>
-            </div>
-
-            {/* The Solution */}
-            <div className="card-base p-7 sm:p-9 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs">
-              <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-4">
-                Architectural Solution
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-                {project.caseStudy.solution}
-              </p>
-            </div>
+            {caseStudySections.map((section) => (
+              <div
+                key={section.title}
+                className="card-base p-7 sm:p-9 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs"
+              >
+                <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-4">
+                  {section.title}
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                  {section.body}
+                </p>
+              </div>
+            ))}
 
             {/* Key Features & Deliverables */}
+            {caseStudy.features?.length > 0 && (
             <div className="card-base p-7 sm:p-9 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs">
               <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--text-primary)] mb-4">
                 Key Features Delivered
               </h2>
               <ul className="space-y-3">
-                {project.caseStudy.features.map((feat, idx) => (
+                {caseStudy.features.map((feat, idx) => (
                   <li
                     key={idx}
                     className="flex items-start gap-3 text-sm text-[var(--text-secondary)] leading-relaxed"
@@ -200,6 +174,7 @@ export default async function ProjectDetailPage({ params }) {
                 ))}
               </ul>
             </div>
+            )}
           </div>
 
           {/* Sidebar Tech & Actions (4 cols) */}
@@ -243,6 +218,7 @@ export default async function ProjectDetailPage({ params }) {
             </div>
 
             {/* Next Project card */}
+            {nextProject && (
             <div className="card-base p-6 sm:p-7 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs">
               <span className="block font-mono text-[10px] text-[var(--text-muted)] uppercase tracking-wider mb-2">
                 NEXT CASE STUDY
@@ -258,6 +234,7 @@ export default async function ProjectDetailPage({ params }) {
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
             </div>
+            )}
           </div>
         </div>
 

@@ -20,6 +20,7 @@ const structuredData = {
       alternateName: siteConfig.name,
       url: siteConfig.url,
       jobTitle: 'WordPress and Elementor Developer',
+      sameAs: siteConfig.socials.map((social) => social.href),
       knowsAbout: ['WordPress', 'Elementor Pro', 'Website Redesign', 'Custom Web Development', 'React', 'Next.js'],
     },
     {

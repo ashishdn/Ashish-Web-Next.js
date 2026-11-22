@@ -6,6 +6,105 @@
 
   projects: [
     {
+      id: "lumbermens",
+      slug: "lumbermens-forestry-equipment-marketplace",
+      seedVersion: 2,
+      category: "Forestry Equipment Marketplace",
+      title: "Lumbermens — Forestry & Logging Equipment Marketplace",
+      siteUrl: "https://www.lumbermensco.com/",
+      demoDomain: "lumbermensco.com",
+      description:
+        "WordPress marketplace for buying and selling new and used forestry, logging, sawmill and wood-recycling equipment across the USA and Canada.",
+      technologies: ["WordPress", "Elementor", "WPForms", "Responsive Design"],
+      featured: true,
+      client: "Lumbermens LLC",
+      role: "WordPress & Elementor Developer",
+      metrics: [],
+      caseStudy: {
+        summary:
+          "Lumbermens (formerly The Original Lumberman's Exchange) has connected buyers and sellers of forestry equipment since 1986 and also publishes a monthly print magazine. The website brings the equipment marketplace, dealer services and magazine together in one place for customers in the USA and Canada.",
+        challenge:
+          "The site has to handle a large and constantly changing equipment inventory across 23 categories and multiple manufacturers, while giving sellers an easy way to submit listings and giving buyers fast ways to search, browse and make contact. It also needs to present several business lines — advertising, shipping, financing, consultancy and the magazine — without overwhelming visitors.",
+        solution:
+          "Built on WordPress with Elementor templates, the site organises inventory into category and brand pages with consistent listing cards showing equipment ID, brand, model, region and availability status. A detailed seller submission form collects contact details, equipment specifications, photos, a video link and an assigned sales rep, while a separate contact form routes enquiries by industry. Services, advertising rates and magazine information each have dedicated pages.",
+        features: [
+          "Equipment catalog with 23 categories, brand pages and auction listings",
+          "Featured and sponsored listing cards with Available / Sold status",
+          "Seller listing form with specifications, image uploads, video URL and sales-rep assignment",
+          "Site-wide equipment search plus 'Sell' and 'Browse' calls to action",
+          "Service pages for buying, equipment requests, shipping, consultancy, financing and video production",
+          "Equipment news blog, magazine, events and advertising rate pages",
+          "Contact form segmented by industry (logging, sawmill, pallet, wood recycling)",
+        ],
+      },
+    },
+    {
+      id: "kuul-club",
+      slug: "kuul-club-recovery-wellness-studio",
+      seedVersion: 2,
+      category: "Health & Wellness",
+      title: "Kuul Club — Recovery & Wellness Studio Website",
+      siteUrl: "https://kuulclub.com/",
+      demoDomain: "kuulclub.com",
+      description:
+        "WordPress website for a recovery and wellness facility in South Jordan, Utah, covering cold plunge, sauna, red light, HBOT and more, with membership pricing and intro-session booking.",
+      technologies: ["WordPress", "Elementor Pro", "Google Reviews", "Responsive Design"],
+      featured: true,
+      client: "Kuul Recovery Club",
+      role: "WordPress & Elementor Developer",
+      metrics: [],
+      caseStudy: {
+        summary:
+          "Kuul Club is a recovery and wellness facility in South Jordan, Utah, offering 20+ modalities including cold plunge, infrared sauna, red light therapy, hyperbaric oxygen (HBOT) and compression therapy. The website introduces the facility to athletes, professionals and general wellness visitors and turns interest into booked intro sessions and memberships.",
+        challenge:
+          "With many different therapies and a wide range of membership plans, the site needed to explain each modality clearly, help visitors find what fits their goal, and keep the path to booking short — all while working well on mobile, where most local visitors browse.",
+        solution:
+          "The site is built in WordPress with Elementor Pro. Visitors can explore by modality or by goal (athletic recovery, pain relief, longevity, stress & sleep), each with its own page. A 'How It Works' section explains the $20 all-inclusive intro session step by step, and a pricing page lays out every membership, punch card and group option with clear 'Buy Now' calls to action. Live Google reviews and a blog help build trust and support local search.",
+        features: [
+          "Dedicated pages for each recovery modality and each wellness goal",
+          "Goal selector on the homepage that guides visitors to relevant therapies",
+          "Intro-session booking flow highlighted in the header and hero",
+          "Pricing page with memberships, punch cards, corporate, family and private buyout options",
+          "Popup-based 'Buy Now' actions built with Elementor Pro",
+          "Live Google reviews carousel and an educational blog",
+          "Contact form, click-to-call, opening hours and location details",
+        ],
+      },
+    },
+    {
+      id: "prayze-direct",
+      slug: "prayze-direct-leather-handbags-store",
+      seedVersion: 2,
+      category: "E-Commerce & Fashion",
+      title: "Prayze Direct — Handmade Leather Handbags Online Store",
+      siteUrl: "https://prayzedirect.co.uk/",
+      demoDomain: "prayzedirect.co.uk",
+      description:
+        "Shopify online store for a UK brand selling handmade full-grain leather handbags, wallets and accessories, with collections, sale pricing and a bespoke design request form.",
+      technologies: ["Shopify", "E-Commerce", "Custom Forms", "Responsive Design"],
+      featured: true,
+      client: "Prayze Direct Limited",
+      role: "E-Commerce Store Developer",
+      metrics: [],
+      caseStudy: {
+        summary:
+          "Prayze Direct is a UK-based brand selling handcrafted full-grain leather handbags, wallets and accessories directly to customers. The online store needed to present the craftsmanship behind each product while making shopping, checkout and custom orders simple.",
+        challenge:
+          "Premium leather goods need to look and feel premium online. The store had to communicate quality, materials and guarantees, organise products into clear collections, show sale pricing, and also support bespoke requests — without making the buying journey feel complicated.",
+        solution:
+          "The store is built on Shopify with a clean, product-first layout. Collections and a handbag dropdown (crossbody, tote, wallets) make browsing straightforward, and 'Most Loved' and 'New Arrivals' grids show sale badges and quick add-to-cart. Trust messaging covers full-grain leather, free express shipping over £150, secure checkout and 30-day returns. A bespoke atelier form lets customers upload a reference design, choose a leather finish and add dimensions.",
+        features: [
+          "Collection pages with handbag sub-categories: crossbody, tote, wallets & purses",
+          "Product grids with sale pricing, badges and add-to-cart",
+          "Bespoke design request form with leather finish selection and file upload",
+          "Trust bar for materials, shipping, secure payment and returns",
+          "Craftsmanship story, FAQ section and About page",
+          "Newsletter sign-up with first-order discount",
+          "Contact page with enquiry form, business hours and UK address",
+        ],
+      },
+    },
+    {
       id: "real-estate-development",
       slug: "real-estate-development-advisory",
       category: "Commercial Real Estate & Construction Advisory",

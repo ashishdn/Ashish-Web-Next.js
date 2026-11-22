@@ -8,7 +8,7 @@
     role: "Senior Web Developer & WordPress Specialist",
     company: "Exprovia",
     location: "Rajshahi, Bangladesh",
-    period: "2024 â€“ Present",
+    period: "2024 – Present",
     type: "Full-Time",
     description:
       "Directing end-to-end web development, bespoke WordPress engineering, and e-commerce solutions for over 80+ international clients across the US, UK, Canada, Australia, and Europe.",
@@ -140,7 +140,7 @@ export const aboutData = {
     ],
     coverage: {
       label: "GLOBAL CLIENT COVERAGE",
-      value: "US Â· UK Â· EU Â· AU",
+      value: "US · UK · EU · AU",
     },
   },
 

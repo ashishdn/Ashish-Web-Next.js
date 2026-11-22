@@ -15,3 +15,13 @@ export function formatDate(dateString) {
     year: 'numeric',
   });
 }
+
+/**
+ * Pointer handler for elements using the `.spotlight` class.
+ */
+export function trackSpotlight(event) {
+  const target = event.currentTarget;
+  const rect = target.getBoundingClientRect();
+  target.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+  target.style.setProperty('--my', `${event.clientY - rect.top}px`);
+}

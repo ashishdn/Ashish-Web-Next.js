@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import SectionHeading from '../ui/SectionHeading';
-import ProjectCard from '../ui/ProjectCard';
+import WorkCard from '../ui/WorkCard';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 
@@ -19,8 +19,8 @@ export default function ProjectsArchive({ projects }) {
     : projects.filter((project) => project.category === selectedCategory);
 
   return (
-    <div className="py-16 md:py-24 bg-gradient-to-b from-[var(--bg-secondary)] via-[var(--bg-primary)] to-[var(--bg-secondary)]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+    <div className="pt-32 pb-16 md:pt-36 md:pb-24 bg-gradient-to-b from-[var(--bg-secondary)] via-[var(--bg-primary)] to-[var(--bg-secondary)]">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="mb-8">
           <Link
             href="/#projects"
@@ -35,7 +35,7 @@ export default function ProjectsArchive({ projects }) {
           as="h1"
           eyebrow="PORTFOLIO ARCHIVE"
           heading="All Production Projects"
-          subtitle="Explore in-depth case studies across commercial real estate, corporate compliance, automotive marketplaces, and specialized web engineering."
+          subtitle="Case studies for live WordPress, Elementor and Shopify websites — from equipment marketplaces and wellness studios to e-commerce stores and corporate sites."
         />
 
         <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
@@ -56,8 +56,8 @@ export default function ProjectsArchive({ projects }) {
 
         {visibleProjects.length ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch mb-20">
-            {visibleProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+            {visibleProjects.map((project, index) => (
+              <WorkCard key={project.id} project={project} index={index} />
             ))}
           </div>
         ) : (
@@ -70,7 +70,7 @@ export default function ProjectsArchive({ projects }) {
           <Badge variant="accent" size="sm" className="mb-3">
             HAVE A SIMILAR PROJECT?
           </Badge>
-          <h3 className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)] mb-3">
+          <h3 className="text-2xl sm:text-3xl font-bold font-display text-[var(--text-primary)] mb-3">
             Let's discuss your next web build.
           </h3>
           <p className="text-sm text-[var(--text-muted)] leading-relaxed mb-6">

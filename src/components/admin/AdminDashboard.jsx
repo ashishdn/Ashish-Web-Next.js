@@ -240,11 +240,11 @@ export default function AdminDashboard() {
 
   return (
     <main className="min-h-screen bg-[var(--bg-primary)] py-10 sm:py-14">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-accent)] mb-2">ASHISHWEB / ADMIN</p>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)]">Project dashboard</h1>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text-primary)]">Project dashboard</h1>
             <p className="text-sm text-[var(--text-secondary)] mt-2">Create, edit, publish, and organize your portfolio case studies.</p>
           </div>
           <div className="flex gap-2">

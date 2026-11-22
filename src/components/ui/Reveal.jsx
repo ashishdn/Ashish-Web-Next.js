@@ -1,40 +1,25 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
-export default function Reveal({
-  children,
-  delay = 0,
-  duration = 0.5,
-  y = 20,
-  className = '',
-}) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+/**
+ * Fades content up once when it enters the viewport.
+ * Uses only opacity + transform (GPU-composited) so scrolling stays smooth.
+ */
+export default function Reveal({ children, delay = 0, duration = 0.7, y = 24, className = '' }) {
+  const reduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      setPrefersReducedMotion(mediaQuery.matches);
-    }
-  }, []);
-
-  if (prefersReducedMotion) {
+  if (reduceMotion) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <motion.div
-      ref={ref}
       initial={{ opacity: 0, y }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -80px 0px' }}
+      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

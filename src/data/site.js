@@ -17,42 +17,32 @@
   tagline: '"Building the Web, One Pixel at a Time. Code. Create. Inspire."',
   footerDescription:
     "WordPress & Elementor Pro developer building responsive websites, WooCommerce stores, modern web applications, and practical AI-integrated solutions for businesses worldwide.",
-  copyright: `Â© ${new Date().getFullYear()} Ashish Kumar Deb Nath. All rights reserved.`,
+  copyright: `© ${new Date().getFullYear()} Ashish Kumar Deb Nath. All rights reserved.`,
 
   navigation: [
-    { label: "Home", href: "#home" },
-    { label: "About Me", href: "#about" },
+    { label: "About", href: "#about" },
     { label: "Skills", href: "#skills" },
     { label: "Services", href: "#services" },
-    { label: "Projects", href: "#projects" },
-    { label: "Why Me", href: "#why-me" },
+    { label: "Work", href: "#projects" },
+    { label: "Experience", href: "#experience" },
     { label: "Contact", href: "#contact" },
   ],
 
   socials: [
     {
       name: "LinkedIn",
-      href: "https://linkedin.com/in/ashishweb",
+      href: "https://www.linkedin.com/in/debashish10/",
       icon: "linkedin",
     },
     {
       name: "GitHub",
-      href: "https://github.com/ashishweb",
+      href: "https://github.com/ashishdn",
       icon: "github",
-    },
-    {
-      name: "Instagram",
-      href: "https://instagram.com/ashishweb",
-      icon: "instagram",
-    },
-    {
-      name: "Facebook",
-      href: "https://facebook.com/ashishweb",
-      icon: "facebook",
     },
   ],
 
   hero: {
+    rotatingWords: ["WordPress", "Elementor", "WooCommerce", "Next.js"],
     heading: {
       pre: "Expert ",
       highlight: "WordPress",

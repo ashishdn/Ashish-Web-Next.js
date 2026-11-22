@@ -1,102 +1,74 @@
-﻿'use client';
-
-import React from 'react';
-import { Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+﻿import React from 'react';
+import { Check, MapPin } from 'lucide-react';
 import { experienceData } from '@/data/experience';
-import SectionHeading from '../ui/SectionHeading';
-import Badge from '../ui/Badge';
+import Section from '../ui/Section';
 import Reveal from '../ui/Reveal';
 
 export default function Experience() {
-  const { eyebrow, heading, subtitle, experience } = experienceData;
+  const { experience } = experienceData;
 
   return (
-    <section className="py-20 md:py-28 bg-[var(--bg-secondary)] border-t border-[var(--border-default)]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
-        <Reveal>
-          <SectionHeading
-            eyebrow={eyebrow}
-            heading={heading}
-            subtitle={subtitle}
-          />
-        </Reveal>
+    <Section
+      id="experience"
+      number="05"
+      eyebrow="Career"
+      title="Where I've been building."
+      intro="Web development across custom WordPress builds, Elementor Pro, WooCommerce and modern frontend projects."
+    >
+      <Reveal>
+        <ol className="relative border-l border-[var(--border-subtle)] ml-2">
+          <li className="relative pl-8 sm:pl-12">
+            <span className="absolute -left-[7px] top-2 w-3.5 h-3.5 rounded-full bg-[var(--accent-secondary)] ring-4 ring-[var(--accent-secondary-soft)]" />
 
-        {/* Large Professional Experience Card */}
-        <Reveal delay={0.15}>
-          <div className="card-base p-7 sm:p-10 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs hover:border-[var(--border-accent)]">
-            {/* Top row */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]/80">
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)]">
-                  {experience.role}
-                </h3>
-                <div className="flex flex-wrap items-center gap-3 mt-1 text-sm">
-                  <span className="font-bold text-[var(--text-primary)]">
-                    {experience.company}
-                  </span>
-                  <span className="text-[var(--text-secondary)]">â€¢</span>
-                  <div className="flex items-center gap-1 text-[var(--text-secondary)]">
-                    <MapPin className="w-3.5 h-3.5 text-[var(--text-accent)]" />
-                    <span>{experience.location}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] font-mono text-xs text-[var(--text-secondary)]">
-                  <Calendar className="w-3.5 h-3.5 text-[var(--text-accent)]" />
-                  <span>{experience.period}</span>
-                </div>
-                <Badge variant="default" size="sm" className="font-mono">
-                  {experience.type}
-                </Badge>
-              </div>
+            <div className="flex flex-wrap items-center gap-3 mb-3">
+              <span className="font-mono text-[11px] px-3 py-1 rounded-full border border-[var(--border-teal)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]">
+                {experience.period}
+              </span>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">{experience.type}</span>
             </div>
 
-            {/* Description */}
-            <p className="py-5 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
+            <h3 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[var(--text-primary)]">
+              {experience.role}
+            </h3>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--text-secondary)]">
+              <span className="font-semibold text-[var(--text-primary)]">{experience.company}</span>
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[var(--text-accent)]" />
+                {experience.location}
+              </span>
+            </p>
+
+            <p className="mt-6 text-[15px] leading-relaxed text-[var(--text-secondary)] max-w-2xl">
               {experience.description}
             </p>
 
-            {/* KEY OUTCOMES & IMPACT */}
-            <div className="pt-2 pb-6">
-              <span className="block font-mono text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase mb-4">
-                {experience.outcomesLabel}
-              </span>
+            <span className="mt-8 block font-mono text-[10px] tracking-wider uppercase text-[var(--text-muted)]">
+              {experience.outcomesLabel}
+            </span>
+            <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-px rounded-3xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--border-subtle)]">
+              {experience.outcomes.map((outcome) => (
+                <li key={outcome} className="group bg-[var(--bg-primary)] hover:bg-[var(--bg-card)] transition-colors duration-500 p-5 flex items-start gap-3">
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-[var(--accent-primary-soft)] border border-[var(--border-accent)] flex items-center justify-center shrink-0">
+                    <Check className="w-3 h-3 text-[var(--text-accent)]" />
+                  </span>
+                  <span className="text-[13px] leading-relaxed text-[var(--text-secondary)]">{outcome}</span>
+                </li>
+              ))}
+            </ul>
 
-              {/* 2x2 Outcome Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                {experience.outcomes.map((outcome, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl bg-[var(--bg-tertiary)] border border-[var(--border-subtle)]/80 flex items-start gap-3 hover:bg-[var(--bg-card-hover)] transition-colors"
-                  >
-                    <CheckCircle2 className="w-5 h-5 text-[var(--text-accent)] shrink-0 mt-0.5" />
-                    <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
-                      {outcome}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom Technologies row */}
-            <div className="pt-5 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-[var(--text-muted)] mr-2">
-                Technologies:
-              </span>
+            <div className="mt-6 flex flex-wrap gap-1.5">
               {experience.technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="font-mono text-xs px-3 py-1 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                  className="font-mono text-[11px] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)]"
                 >
                   {tech}
                 </span>
               ))}
             </div>
-          </div>
-        </Reveal>
-      </div>
-    </section>
+          </li>
+        </ol>
+      </Reveal>
+    </Section>
   );
 }

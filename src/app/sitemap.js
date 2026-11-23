@@ -1,7 +1,7 @@
 import { siteConfig } from '@/data/site';
 import { getProjects } from '@/lib/mongodb';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function sitemap() {
   const baseUrl = siteConfig.url;

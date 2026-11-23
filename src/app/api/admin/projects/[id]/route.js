@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { ObjectId, getProjectsCollection, isMongoConfigured } from '@/lib/mongodb';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/admin-auth';
 import { normalizeProjectInput } from '@/lib/project-validation';
@@ -32,6 +33,7 @@ export async function PUT(request, { params }) {
     if (!result.matchedCount) {
       return Response.json({ error: 'Project was not found.' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return Response.json({ ok: true, slug: input.slug });
   } catch (error) {
     if (error?.code === 11000) {
@@ -65,6 +67,7 @@ export async function DELETE(request, { params }) {
     if (!result.deletedCount) {
       return Response.json({ error: 'Project was not found.' }, { status: 404 });
     }
+    revalidatePath('/', 'layout');
     return Response.json({ ok: true });
   } catch (error) {
     console.error('Admin project delete failed:', error);

@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/admin-auth';
 import { getAdminProjects, getProjectsCollection, isMongoConfigured } from '@/lib/mongodb';
 import { normalizeProjectInput } from '@/lib/project-validation';
@@ -39,6 +40,7 @@ export async function POST(request) {
     const collection = await getProjectsCollection();
     const now = new Date();
     const result = await collection.insertOne({ ...input, createdAt: now, updatedAt: now });
+    revalidatePath('/', 'layout');
     return Response.json({ id: result.insertedId.toString(), slug: input.slug }, { status: 201 });
   } catch (error) {
     if (error?.code === 11000) {

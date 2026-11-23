@@ -19,7 +19,13 @@ import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { pageMetadata } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
+
+// Pre-render every published project at build time so opening one is instant.
+export async function generateStaticParams() {
+  const projects = await getProjects({ publishedOnly: true });
+  return projects.map((project) => ({ slug: project.slug }));
+}
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;

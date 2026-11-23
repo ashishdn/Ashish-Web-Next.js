@@ -21,8 +21,28 @@ async function getClient() {
 export async function getProjectsCollection() {
   const client = await getClient();
   const collection = client.db(databaseName).collection('projects');
-  await collection.createIndex({ slug: 1 }, { unique: true });
+  // Create the index once per server process, not on every request.
+  if (!globalThis.__ashishwebProjectsIndex) {
+    globalThis.__ashishwebProjectsIndex = collection
+      .createIndex({ slug: 1 }, { unique: true })
+      .catch((error) => {
+        globalThis.__ashishwebProjectsIndex = null;
+        throw error;
+      });
+  }
+  await globalThis.__ashishwebProjectsIndex;
   return collection;
+}
+
+/** Runs the seed check once per server process instead of on every page view. */
+function ensureSeeded(collection) {
+  if (!globalThis.__ashishwebProjectsSeeded) {
+    globalThis.__ashishwebProjectsSeeded = seedProjects(collection).catch((error) => {
+      globalThis.__ashishwebProjectsSeeded = null;
+      throw error;
+    });
+  }
+  return globalThis.__ashishwebProjectsSeeded;
 }
 
 export async function getAdminProjects() {
@@ -123,29 +143,37 @@ function serializeProject(document) {
   };
 }
 
+function getLocalProjects({ publishedOnly, featuredOnly }) {
+  return sortProjects(
+    projectsData.projects
+      .map(({ seedVersion, ...project }, sortOrder) => ({ ...project, sortOrder, published: true }))
+      .filter((project) => !featuredOnly || project.featured)
+      .filter((project) => !publishedOnly || project.published)
+  );
+}
+
 export async function getProjects({ publishedOnly = false, featuredOnly = false } = {}) {
-  if (!uri) {
-    return sortProjects(
-      projectsData.projects
-        .map(({ seedVersion, ...project }, sortOrder) => ({ ...project, sortOrder, published: true }))
-        .filter((project) => !featuredOnly || project.featured)
-        .filter((project) => !publishedOnly || project.published)
-    );
+  if (!uri) return getLocalProjects({ publishedOnly, featuredOnly });
+
+  try {
+    const collection = await getProjectsCollection();
+    await ensureSeeded(collection);
+
+    const query = {};
+    if (publishedOnly) query.published = { $ne: false };
+    if (featuredOnly) query.featured = true;
+
+    const documents = await collection
+      .find(query)
+      .sort({ sortOrder: 1, createdAt: -1 })
+      .toArray();
+
+    return sortProjects(documents.map(serializeProject));
+  } catch (error) {
+    // Keep the public site up (and builds passing) if MongoDB is unreachable.
+    console.error('Loading projects from MongoDB failed, using local data:', error);
+    return getLocalProjects({ publishedOnly, featuredOnly });
   }
-
-  const collection = await getProjectsCollection();
-  await seedProjects(collection);
-
-  const query = {};
-  if (publishedOnly) query.published = { $ne: false };
-  if (featuredOnly) query.featured = true;
-
-  const documents = await collection
-    .find(query)
-    .sort({ sortOrder: 1, createdAt: -1 })
-    .toArray();
-
-  return sortProjects(documents.map(serializeProject));
 }
 
 export async function getProjectBySlug(slug) {

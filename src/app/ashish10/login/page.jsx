@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not sign in.');
-      window.location.assign('/admin');
+      window.location.assign('/ashish10');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -32,7 +32,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-[70vh] flex items-center justify-center px-4 py-16 bg-[var(--bg-secondary)]">
+    <main className="min-h-[70vh] flex items-center justify-center px-4 pt-28 pb-16 sm:pt-32 bg-[var(--bg-secondary)]">
       <section className="w-full max-w-md card-base bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl p-7 sm:p-9 shadow-2xs">
         <div className="flex items-center gap-3 mb-7">
           <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-[var(--accent-primary-soft)] text-[var(--text-accent)] border border-[var(--border-accent)]">

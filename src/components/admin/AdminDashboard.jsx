@@ -103,7 +103,7 @@ export default function AdminDashboard() {
       const response = await fetch('/api/admin/projects', { cache: 'no-store' });
       const result = await response.json();
       if (response.status === 401) {
-        window.location.assign('/admin/login');
+        window.location.assign('/ashish10/login');
         return;
       }
       if (!response.ok) throw new Error(result.error || 'Could not load projects.');
@@ -194,7 +194,7 @@ export default function AdminDashboard() {
       );
       const result = await response.json();
       if (response.status === 401) {
-        window.location.assign('/admin/login');
+        window.location.assign('/ashish10/login');
         return;
       }
       if (!response.ok) throw new Error(result.error || 'Could not save the project.');
@@ -217,7 +217,7 @@ export default function AdminDashboard() {
       const response = await fetch(`/api/admin/projects/${project.id}`, { method: 'DELETE' });
       const result = await response.json();
       if (response.status === 401) {
-        window.location.assign('/admin/login');
+        window.location.assign('/ashish10/login');
         return;
       }
       if (!response.ok) throw new Error(result.error || 'Could not delete the project.');
@@ -231,7 +231,7 @@ export default function AdminDashboard() {
 
   async function logout() {
     await fetch('/api/admin/session', { method: 'DELETE' });
-    window.location.assign('/admin/login');
+    window.location.assign('/ashish10/login');
   }
 
   const filteredProjects = projects.filter((project) =>
@@ -239,7 +239,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <main className="min-h-screen bg-[var(--bg-primary)] py-10 sm:py-14">
+    <main className="min-h-screen bg-[var(--bg-primary)] pt-28 pb-10 sm:pt-32 sm:pb-14">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
           <div>

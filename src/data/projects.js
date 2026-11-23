@@ -6,6 +6,39 @@
 
   projects: [
     {
+      id: "pine-nuts-trading",
+      slug: "pine-nuts-trading-dry-fruits-nuts-qatar",
+      seedVersion: 2,
+      category: "Food Trading & Wholesale",
+      title: "Pine Nuts Trading — Premium Dry Fruits & Nuts in Doha, Qatar",
+      siteUrl: "https://pinenutstrading.com/",
+      demoDomain: "pinenutstrading.com",
+      description:
+        "Bilingual Next.js website for a Doha-based trading company selling premium nuts, dried fruits, dates, saffron and spices to homes, hotels and confectioners across Qatar.",
+      technologies: ["Next.js", "React", "Tailwind CSS", "Responsive Design"],
+      featured: true,
+      client: "Pine Nuts Trading",
+      role: "Full-Stack Web Developer",
+      metrics: [],
+      caseStudy: {
+        summary:
+          "Pine Nuts Trading is a Doha-based company with 13+ years of regional experience, supplying dry fruits, nuts and natural culinary ingredients from its store in Ezdan Oasis, Al Wukair. The website presents its retail range, gifting collections and wholesale supply services to customers throughout Qatar.",
+        challenge:
+          "The business serves two very different audiences — households looking for gifts and everyday products, and B2B buyers such as executive chefs, caterers and retailers who need bulk supply. The site had to speak to both, work in English and Arabic, and make it quick to get in touch.",
+        solution:
+          "Built with Next.js, the site organises products into clear categories, highlights featured selections and gifting hampers, and has a dedicated wholesale section covering bulk packaging and scheduled Doha delivery. WhatsApp and phone calls to action sit in the header and hero, and the FAQ, trading hours and map directions answer common questions before a visitor gets in touch.",
+        features: [
+          "English / Arabic language toggle",
+          "Product categories: nuts, dried fruits, dates, saffron, spices, rice, seeds and premium mixes",
+          "Curated gifting and Majlis hamper collections, including Ramadan & Eid selections",
+          "Wholesale supply section for hotels, bakeries and food retailers with bulk packaging options",
+          "WhatsApp chat, click-to-call and 'Request Quote' calls to action",
+          "Products, About and Gallery pages",
+          "FAQ, trading hours and Google Maps directions",
+        ],
+      },
+    },
+    {
       id: "lumbermens",
       slug: "lumbermens-forestry-equipment-marketplace",
       seedVersion: 2,

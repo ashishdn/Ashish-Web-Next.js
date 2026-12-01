@@ -4,6 +4,7 @@ import { siteConfig } from '@/data/site';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import SmoothScroll from '@/components/layout/SmoothScroll';
+import WhatsAppButton from '@/components/layout/WhatsAppButton';
 
 const displayFont = Space_Grotesk({
   subsets: ['latin'],
@@ -89,6 +90,7 @@ export default function RootLayout({ children }) {
         <Header />
         <main className="flex-1 w-full">{children}</main>
         <Footer />
+        <WhatsAppButton />
       </body>
     </html>
   );

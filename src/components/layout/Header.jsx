@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { motion } from 'motion/react';
 import { ArrowUpRight, Menu } from 'lucide-react';
 import { siteConfig } from '@/data/site';
 import MobileMenu from './MobileMenu';
@@ -14,8 +14,19 @@ export default function Header() {
   const [activeSection, setActiveSection] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+
+  // On other pages, Link navigates home client-side instead of reloading the site.
+  const PageLink = isHome ? 'a' : Link;
+
+  // Logo click on the home page: jump straight back to the hero.
+  // From any other page, the link navigates home and Next.js opens it at the top.
+  const goToTop = (event) => {
+    if (!isHome) return;
+    event.preventDefault();
+    if (window.location.hash) window.history.replaceState(null, '', '/');
+    if (window.__lenis) window.__lenis.scrollTo(0, { duration: 0.6 });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 24);
@@ -53,12 +64,6 @@ export default function Header() {
 
   return (
     <>
-      <motion.div
-        className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)]"
-        style={{ scaleX: progress }}
-        aria-hidden="true"
-      />
-
       <header className="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-4 pointer-events-none">
         <div
           className={`pointer-events-auto mx-auto max-w-[1080px] flex items-center justify-between gap-3 rounded-full border pl-2 pr-2 py-2 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-500 ${
@@ -68,8 +73,11 @@ export default function Header() {
           }`}
         >
           {/* Brand */}
-          <Link href="/" className="group flex items-center pl-4 pr-2 py-1.5" aria-label={`${siteConfig.brand} home`}>
-            <span className="font-display font-bold text-[17px] tracking-tight text-[var(--text-primary)] transition-colors duration-300 group-hover:text-[var(--text-accent)]">
+          <Link href="/" onClick={goToTop} className="flex items-center gap-2 pl-4 pr-2 py-1.5" aria-label={`${siteConfig.brand} home`}>
+            <span className="font-display font-bold text-[17px] tracking-tight text-[var(--accent-secondary)]" aria-hidden="true">
+              &lt;AW&gt;
+            </span>
+            <span className="font-display font-bold text-[17px] tracking-tight text-[var(--text-primary)]">
               {siteConfig.brand}
             </span>
           </Link>
@@ -80,7 +88,7 @@ export default function Header() {
               const id = item.href.replace('#', '');
               const isActive = activeSection === id;
               return (
-                <a
+                <PageLink
                   key={item.href}
                   href={isHome ? item.href : `/${item.href}`}
                   className={`relative px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-200 ${
@@ -95,14 +103,14 @@ export default function Header() {
                     />
                   )}
                   <span className="relative">{item.label}</span>
-                </a>
+                </PageLink>
               );
             })}
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            <a
+            <PageLink
               href={isHome ? '#contact' : '/#contact'}
               className="group hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] pl-4 pr-3 py-2 text-[13px] font-semibold transition-colors hover:bg-white"
             >
@@ -112,7 +120,7 @@ export default function Header() {
               </span>
               Let&apos;s talk
               <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </PageLink>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}

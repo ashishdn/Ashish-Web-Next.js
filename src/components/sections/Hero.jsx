@@ -1,11 +1,26 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from 'motion/react';
 import { ArrowDownRight, ArrowUpRight, MapPin, MessageCircle } from 'lucide-react';
 import { siteConfig } from '@/data/site';
 
 const ease = [0.16, 1, 0.3, 1];
+
+/**
+ * CSS entrance animation (see .hero-in in globals.css). It plays as soon as the HTML
+ * paints, so the hero never waits for JavaScript to load before becoming visible.
+ */
+const heroIn = (y, duration, delay = 0, scale = false) => ({
+  '--hero-y': `${y}px`,
+  '--hero-scale': scale ? 0.97 : 1,
+  '--hero-dur': `${duration}s`,
+  '--hero-delay': `${delay}s`,
+});
 
 function RotatingWord({ words }) {
   const [index, setIndex] = useState(0);
@@ -39,64 +54,174 @@ function RotatingWord({ words }) {
   );
 }
 
-function CodeCard() {
+const BUILD_STEPS = ['Compiling theme…', 'Optimizing images…', 'Build ready ✓'];
+
+/** Terminal chip that loops through a short "build" so the card feels alive. */
+function BuildTerminal() {
   const reduceMotion = useReducedMotion();
+  const [tick, setTick] = useState(0);
 
-  const k = 'text-[#c4b8ff]'; // keys
-  const s = 'text-[#7ee7d8]'; // strings
-  const p = 'text-[var(--text-muted)]'; // punctuation
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const timer = setInterval(() => setTick((s) => (s + 1) % BUILD_STEPS.length), 1800);
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
 
-  const lines = [
-    <><span className="text-[#ff8fb1]">const</span> <span className="text-white">developer</span> <span className={p}>=</span> <span className={p}>{'{'}</span></>,
-    <>&nbsp;&nbsp;<span className={k}>name</span><span className={p}>:</span> <span className={s}>&apos;Ashish Kumar Deb Nath&apos;</span><span className={p}>,</span></>,
-    <>&nbsp;&nbsp;<span className={k}>role</span><span className={p}>:</span> <span className={s}>&apos;WordPress &amp; Elementor Expert&apos;</span><span className={p}>,</span></>,
-    <>&nbsp;&nbsp;<span className={k}>stack</span><span className={p}>: [</span><span className={s}>&apos;WP&apos;</span><span className={p}>,</span> <span className={s}>&apos;WooCommerce&apos;</span><span className={p}>,</span> <span className={s}>&apos;Next.js&apos;</span><span className={p}>],</span></>,
-    <>&nbsp;&nbsp;<span className={k}>basedIn</span><span className={p}>:</span> <span className={s}>&apos;Dhaka, Bangladesh&apos;</span><span className={p}>,</span></>,
-    <>&nbsp;&nbsp;<span className={k}>clients</span><span className={p}>: [</span><span className={s}>&apos;US&apos;</span><span className={p}>,</span> <span className={s}>&apos;UK&apos;</span><span className={p}>,</span> <span className={s}>&apos;EU&apos;</span><span className={p}>,</span> <span className={s}>&apos;AU&apos;</span><span className={p}>],</span></>,
-    <>&nbsp;&nbsp;<span className={k}>available</span><span className={p}>:</span> <span className="text-[#ffcf7a]">true</span><span className={p}>,</span></>,
-    <><span className={p}>{'};'}</span><span className="caret inline-block w-[7px] h-[15px] ml-1 align-middle bg-[var(--accent-secondary)]" /></>,
-  ];
+  const step = reduceMotion ? BUILD_STEPS.length - 1 : tick;
+  const done = step === BUILD_STEPS.length - 1;
 
   return (
-    <div className="relative">
-      {/* Soft ambient glow that melts into the background (no hard shadow edge) */}
+    <div className="w-[190px] rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.85)] overflow-hidden">
+      <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[var(--border-subtle)]">
+        <span className="w-2 h-2 rounded-full bg-[#ff5f57]" />
+        <span className="w-2 h-2 rounded-full bg-[#febc2e]" />
+        <span className="w-2 h-2 rounded-full bg-[#28c840]" />
+        <span className="ml-auto font-mono text-[9px] text-[var(--text-muted)]">terminal</span>
+      </div>
+      <div className="px-3 py-2.5 font-mono text-[10.5px] leading-[1.7]">
+        <div className="text-[var(--text-muted)]">
+          <span className="text-[var(--accent-secondary)]">$</span> npm run build
+        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.25 }}
+            className={done ? 'text-[#7ee7d8]' : 'text-[#c4b8ff]'}
+          >
+            {BUILD_STEPS[step]}
+          </motion.div>
+        </AnimatePresence>
+        <div className="mt-1.5 h-1 rounded-full bg-[var(--border-subtle)] overflow-hidden">
+          <motion.div
+            className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)]"
+            animate={{ scaleX: (step + 1) / BUILD_STEPS.length }}
+            transition={{ duration: 0.5, ease }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Lighthouse-style performance ring. */
+function ScoreRing() {
+  const radius = 17;
+  const circumference = 2 * Math.PI * radius;
+  return (
+    <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.85)]">
+      <span className="relative w-11 h-11">
+        <svg viewBox="0 0 40 40" className="w-11 h-11 -rotate-90" aria-hidden="true">
+          <circle cx="20" cy="20" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth="3.5" />
+          <motion.circle
+            cx="20"
+            cy="20"
+            r={radius}
+            fill="none"
+            stroke="#28c840"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset: circumference * 0.01 }}
+            transition={{ duration: 1.6, delay: 0.8, ease }}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center font-mono text-[12px] font-bold text-[#5ee07a]">99</span>
+      </span>
+      <span className="text-[11px] leading-tight text-[var(--text-secondary)]">
+        PageSpeed
+        <br />
+        <span className="text-[var(--text-primary)] font-semibold">Performance</span>
+      </span>
+    </div>
+  );
+}
+
+/** Portrait card with gently floating chips around the photo. */
+function PortraitCard() {
+  // CSS float vars (see .float-chip in globals.css); runs on the GPU for a jitter-free bob.
+  const float = (distance, duration, delay = 0) => ({
+    '--float-y': `-${distance}px`,
+    '--float-duration': `${duration}s`,
+    '--float-delay': `${delay}s`,
+  });
+
+  return (
+    <div className="relative mx-auto w-full max-w-[460px]">
+      {/* Ambient glow that melts into the page background */}
       <div
-        className="absolute -inset-x-10 -inset-y-12 -z-10 pointer-events-none opacity-70 bg-[radial-gradient(60%_55%_at_50%_55%,rgba(113,91,255,0.28)_0%,rgba(41,220,199,0.08)_45%,transparent_75%)]"
+        className="absolute -inset-x-12 -inset-y-14 -z-10 pointer-events-none bg-[radial-gradient(55%_50%_at_50%_50%,rgba(113,91,255,0.38)_0%,rgba(41,220,199,0.10)_50%,transparent_78%)]"
         aria-hidden="true"
       />
-      <div className="relative rounded-3xl gradient-border bg-[var(--bg-card)] shadow-[0_24px_60px_-28px_rgba(5,8,20,0.9)]">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)]">
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-            <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
-            <span className="w-3 h-3 rounded-full bg-[#28c840]" />
-          </div>
-          <span className="font-mono text-[11px] text-[var(--text-muted)]">developer.js</span>
-          <span className="w-12" />
-        </div>
-        <pre className="px-5 py-5 font-mono text-[12px] sm:text-[13px] leading-[1.9] overflow-x-auto no-scrollbar">
-          {lines.map((line, i) => (
-            <div key={i} className="flex">
-              <span className="w-6 shrink-0 select-none text-right pr-4 text-[var(--border-default)]">{i + 1}</span>
-              <code className="whitespace-pre">{line}</code>
-            </div>
-          ))}
-        </pre>
-      </div>
 
-      {/* Floating chips */}
-      <div className="absolute -left-4 sm:-left-8 -bottom-12 hidden sm:flex items-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)]">
-        <span className="w-8 h-8 rounded-xl bg-[var(--accent-secondary-soft)] border border-[var(--border-teal)] flex items-center justify-center font-mono text-[11px] font-bold text-[var(--accent-secondary)]">
-          {siteConfig.stats[1]?.value}
-        </span>
-        <span className="text-[12px] leading-tight text-[var(--text-secondary)]">
-          Projects
-          <br />
-          <span className="text-[var(--text-primary)] font-semibold">delivered</span>
-        </span>
-      </div>
-      <div className="absolute -right-3 -top-5 hidden sm:block rounded-full border border-[var(--border-accent)] bg-[var(--accent-primary)] px-4 py-2 font-mono text-[11px] font-semibold text-white shadow-[0_12px_30px_-12px_var(--accent-primary)]">
-        Elementor Pro ✦
+      <div className="relative">
+        {/* Spinning gradient ring behind the frame */}
+        <div className="absolute -inset-[2px] rounded-[30px] overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-[-60%] animate-[spin_9s_linear_infinite] motion-reduce:animate-none bg-[conic-gradient(from_0deg,var(--accent-primary),var(--accent-secondary),transparent_35%,transparent_65%,var(--accent-primary))]" />
+        </div>
+
+        {/* Photo */}
+        <div className="relative aspect-[4/5] rounded-[28px] overflow-hidden bg-[var(--bg-card)] shadow-[0_30px_80px_-30px_rgba(5,8,20,0.95)]">
+          <img
+            src="/assets/images/ashish-portrait.webp"
+            alt="Ashish Kumar Deb Nath, WordPress and Next.js developer, at his desk"
+            width={900}
+            height={750}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-[48%_30%] scale-[1.04]"
+          />
+          {/* Tint so the photo's warm tones sit in the site's navy/violet palette */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080c18] via-[#080c18]/10 to-transparent" aria-hidden="true" />
+          <div className="absolute inset-0 mix-blend-soft-light bg-[linear-gradient(135deg,rgba(113,91,255,0.35),transparent_45%,rgba(41,220,199,0.25))]" aria-hidden="true" />
+          {/* Subtle grid lines, like a design canvas */}
+          <div className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] bg-[size:32px_32px]" aria-hidden="true" />
+
+          {/* Name plate */}
+          <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0b1122]/70 backdrop-blur-md px-4 py-3">
+            <div className="min-w-0">
+              <p className="font-display font-semibold text-[15px] text-white truncate">Ashish Kumar Deb Nath</p>
+              <p className="font-mono text-[10.5px] text-[var(--text-muted)] truncate">WordPress · Elementor · Next.js</p>
+            </div>
+            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-teal)] bg-[var(--accent-secondary-soft)] px-2.5 py-1 font-mono text-[10px] text-[var(--accent-secondary)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)] animate-pulse" />
+              Online
+            </span>
+          </div>
+        </div>
+
+        {/* Floating chips */}
+        <div className="float-chip absolute -left-6 sm:-left-14 top-[14%] hidden sm:block" style={float(6, 6)}>
+          <BuildTerminal />
+        </div>
+
+        <div
+          className="float-chip absolute -right-3 sm:-right-8 -top-4 rounded-full border border-[var(--border-accent)] bg-[var(--accent-primary)] px-4 py-2 font-mono text-[11px] font-semibold text-white shadow-[0_12px_30px_-12px_var(--accent-primary)]"
+          style={float(5, 5.2, 0.6)}
+        >
+          <span className="opacity-80">&lt;/&gt;</span> Custom Websites
+        </div>
+
+        <div className="float-chip absolute -right-4 sm:-right-12 top-[48%] hidden sm:block" style={float(6, 6.5, 1.1)}>
+          <ScoreRing />
+        </div>
+
+        <div
+          className="float-chip absolute -left-4 sm:-left-10 bottom-[22%] hidden sm:flex items-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.85)]"
+          style={float(5, 5.8, 0.3)}
+        >
+          <span className="w-8 h-8 rounded-xl bg-[var(--accent-secondary-soft)] border border-[var(--border-teal)] flex items-center justify-center font-mono text-[11px] font-bold text-[var(--accent-secondary)]">
+            {siteConfig.stats[1]?.value}
+          </span>
+          <span className="text-[12px] leading-tight text-[var(--text-secondary)]">
+            Projects
+            <br />
+            <span className="text-[var(--text-primary)] font-semibold">delivered</span>
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -133,11 +258,9 @@ export default function Hero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-10 items-center">
           {/* Left */}
           <div className="lg:col-span-7 min-w-0 relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease }}
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-8"
+            <div
+              style={heroIn(12, 0.6, 0)}
+              className="hero-in flex flex-wrap items-center gap-x-4 gap-y-2 mb-8"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-teal)] bg-[var(--accent-secondary-soft)] px-3 py-1.5 font-mono text-[11px] text-[var(--accent-secondary)]">
                 <span className="relative flex w-2 h-2">
@@ -150,22 +273,18 @@ export default function Hero() {
                 <MapPin className="w-3.5 h-3.5" />
                 Dhaka, BD · Working worldwide
               </span>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.05, ease }}
-              className="font-mono text-xs sm:text-[13px] tracking-[0.2em] uppercase text-[var(--text-muted)] mb-4"
+            <p
+              style={heroIn(12, 0.6, 0.05)}
+              className="hero-in font-mono text-xs sm:text-[13px] tracking-[0.2em] uppercase text-[var(--text-muted)] mb-4"
             >
               Ashish Kumar — Web Developer
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1, ease }}
-              className="font-display font-bold text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]"
+            <h1
+              style={heroIn(20, 0.8, 0.1)}
+              className="hero-in font-display font-bold text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]"
             >
               <span className="sr-only">
                 Ashish Kumar — WordPress, Elementor, WooCommerce and Next.js developer.
@@ -175,23 +294,19 @@ export default function Hero() {
                 <br />
                 websites, built to <span className="italic font-bold text-[var(--text-secondary)]">perform.</span>
               </span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25, ease }}
-              className="mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]"
+            <p
+              style={heroIn(16, 0.7, 0.25)}
+              className="hero-in mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]"
             >
               I design and develop custom WordPress & Elementor websites, WooCommerce stores and modern
               Next.js builds for businesses in the USA, UK and worldwide — fast, pixel-perfect and easy to manage.
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.35, ease }}
-              className="mt-10 flex flex-wrap items-center gap-3"
+            <div
+              style={heroIn(16, 0.7, 0.35)}
+              className="hero-in mt-10 flex flex-wrap items-center gap-3"
             >
               <a
                 href="#contact"
@@ -216,26 +331,22 @@ export default function Hero() {
               >
                 <MessageCircle className="w-5 h-5" />
               </a>
-            </motion.div>
+            </div>
           </div>
 
           {/* Right */}
-          <motion.div
-            className="lg:col-span-5"
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.2, ease }}
+          <div
+            className="hero-in lg:col-span-5"
+            style={heroIn(30, 0.9, 0.2, true)}
           >
-            <CodeCard />
-          </motion.div>
+            <PortraitCard />
+          </div>
         </div>
 
         {/* Stats strip */}
-        <motion.dl
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5, ease }}
-          className="mt-20 lg:mt-24 grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
+        <dl
+          style={heroIn(16, 0.7, 0.5)}
+          className="hero-in mt-20 lg:mt-24 grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
         >
           {stats.map((stat) => (
             <div key={stat.label} className="group bg-[var(--bg-primary)] hover:bg-[var(--bg-card)] transition-colors duration-500 py-7 px-4 sm:px-6">
@@ -248,7 +359,7 @@ export default function Hero() {
               <dd className="text-xs text-[var(--text-muted)]">{stat.description}</dd>
             </div>
           ))}
-        </motion.dl>
+        </dl>
       </div>
 
       {/* Tech marquee */}

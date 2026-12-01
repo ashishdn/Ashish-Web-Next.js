@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, Github, Linkedin, Mail, X } from 'lucide-react';
 import { siteConfig } from '@/data/site';
@@ -8,6 +9,9 @@ import { siteConfig } from '@/data/site';
 const socialIcons = { linkedin: Linkedin, github: Github };
 
 export default function MobileMenu({ isOpen, onClose, navigation, activeSection, isHome }) {
+  // On other pages, Link navigates home client-side instead of reloading the site.
+  const PageLink = isHome ? 'a' : Link;
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
@@ -61,7 +65,7 @@ export default function MobileMenu({ isOpen, onClose, navigation, activeSection,
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.05 + index * 0.04, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <a
+                      <PageLink
                         href={isHome ? item.href : `/${item.href}`}
                         onClick={onClose}
                         className="group flex items-baseline gap-4 py-3 border-b border-[var(--border-subtle)]"
@@ -76,7 +80,7 @@ export default function MobileMenu({ isOpen, onClose, navigation, activeSection,
                         >
                           {item.label}
                         </span>
-                      </a>
+                      </PageLink>
                     </motion.li>
                   );
                 })}
@@ -84,14 +88,14 @@ export default function MobileMenu({ isOpen, onClose, navigation, activeSection,
             </nav>
 
             <div className="mt-10 space-y-5">
-              <a
+              <PageLink
                 href={isHome ? '#contact' : '/#contact'}
                 onClick={onClose}
                 className="flex items-center justify-between w-full rounded-full bg-[var(--text-primary)] text-[var(--bg-primary)] px-6 py-4 font-semibold"
               >
                 Start a project
                 <ArrowUpRight className="w-5 h-5" />
-              </a>
+              </PageLink>
               <div className="flex items-center justify-between text-sm text-[var(--text-secondary)]">
                 <a href={`mailto:${siteConfig.email}`} className="inline-flex items-center gap-2 hover:text-[var(--text-primary)]">
                   <Mail className="w-4 h-4" />

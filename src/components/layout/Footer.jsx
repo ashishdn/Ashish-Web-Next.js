@@ -78,8 +78,8 @@ export default function Footer() {
           </svg>
         </div>
 
-        <div className="relative pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-mono text-xs text-[var(--text-muted)] text-center sm:text-left">{siteConfig.copyright}</p>
+        <div className="relative pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="font-mono text-xs text-[var(--text-muted)] text-left">{siteConfig.copyright}</p>
           <button
             type="button"
             onClick={scrollToTop}

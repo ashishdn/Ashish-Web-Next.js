@@ -14,7 +14,7 @@
       "Directing end-to-end web development, bespoke WordPress engineering, and e-commerce solutions for over 80+ international clients across the US, UK, Canada, Australia, and Europe.",
     outcomesLabel: "KEY OUTCOMES & IMPACT",
     outcomes: [
-      "Delivered 120+ successful web projects with a 99% client satisfaction rating and zero missed deadlines.",
+      "Delivered 80+ successful web projects with a 99% client satisfaction rating and zero missed deadlines.",
       "Specialized in converting complex Figma / XD designs into lightweight, pixel-perfect Elementor Pro & WordPress themes.",
       "Achieved average 95+ Google PageSpeed and Core Web Vitals scores across all client production deployments.",
       "Implemented robust WooCommerce architectures generating high conversion rates and processing six-figure transaction volumes.",

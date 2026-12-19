@@ -195,7 +195,7 @@ export default function ProjectsArchive({ projects }) {
         {visibleProjects.length ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch mb-20">
             {visibleProjects.map((project, index) => (
-              <WorkCard key={project.id} project={project} index={index} />
+              <WorkCard key={project.id} project={project} index={index} priority={index < 3} />
             ))}
           </div>
         ) : (

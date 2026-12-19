@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { trackSpotlight } from '@/lib/utils';
+import { CARD_IMAGE, cloudinaryImage, cloudinarySrcSet } from '@/lib/cloudinary-url';
 
 // Distinct, deterministic gradient per project so cards feel individual without screenshots.
 const palettes = [
@@ -21,7 +21,8 @@ function hostOf(project) {
   return project.siteUrl.replace(/^https?:\/\//i, '').split('/')[0];
 }
 
-export default function WorkCard({ project, index = 0, className = '' }) {
+// `priority`: card is visible on first paint, so its screenshot loads immediately instead of lazily.
+export default function WorkCard({ project, index = 0, className = '', priority = false }) {
   const [from, to] = palettes[index % palettes.length];
   const host = hostOf(project);
   const isLive = Boolean(project.siteUrl);
@@ -33,20 +34,51 @@ export default function WorkCard({ project, index = 0, className = '' }) {
     .join('')
     .toUpperCase();
 
+  // Hover smoothness (see .work-card* in globals.css):
+  // - the outer div owns :hover and never moves, so a cursor near the bottom edge can't flicker it;
+  // - the card lifts and its shadow fades in on separate GPU layers (no per-frame repaint);
+  // - the screenshot overhangs its rounded frame by a pixel, so its edges never shimmer while moving.
   return (
+    <div className={`group relative h-full ${className}`}>
+    <span className="work-card-shadow" aria-hidden="true" />
     <article
-      onPointerMove={trackSpotlight}
-      className={`spotlight hover-lift group relative flex flex-col h-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)]/70 overflow-hidden hover:border-[var(--border-accent)] hover:shadow-[0_30px_60px_-30px_rgba(113,91,255,0.35)] ${className}`}
+      className="work-card relative flex flex-col h-full rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)]/70 overflow-hidden group-hover:border-[var(--border-accent)]"
     >
       {/* Visual */}
-      <div className="relative m-2 rounded-[22px] overflow-hidden aspect-[16/10] bg-[var(--bg-tertiary)]">
-        <div
-          className="absolute inset-0 opacity-90 transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] will-change-transform [backface-visibility:hidden]"
-          style={{
-            background: `radial-gradient(120% 90% at 0% 0%, ${from}55 0%, transparent 55%), radial-gradient(100% 90% at 100% 100%, ${to}55 0%, transparent 55%), linear-gradient(135deg, #111b2e, #0b1222)`,
-          }}
-        />
-        <div className="absolute inset-0 grid-fade opacity-60" />
+      <div className="work-card-media relative m-2 rounded-[22px] overflow-hidden aspect-[16/10] bg-[var(--bg-tertiary)]">
+        {/* One GPU layer holds the backdrop, the screenshot and its shading, and overhangs the rounded
+            frame by 2px: the frame's edge always cuts through the same (shaded) pixels, so no bright
+            sliver of the screenshot can flicker along the bottom edge. */}
+        <div className="work-card-zoom absolute -inset-[2px]">
+          <div
+            className="absolute inset-0 opacity-90"
+            style={{
+              background: `radial-gradient(120% 90% at 0% 0%, ${from}55 0%, transparent 55%), radial-gradient(100% 90% at 100% 100%, ${to}55 0%, transparent 55%), linear-gradient(135deg, #111b2e, #0b1222)`,
+            }}
+          />
+          {project.image ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cloudinaryImage(project.image, `${CARD_IMAGE},w_800`)}
+                srcSet={cloudinarySrcSet(project.image, CARD_IMAGE, [400, 560, 800, 1120])}
+                sizes="(min-width: 1400px) 430px, (min-width: 1024px) calc((100vw - 160px) / 3), (min-width: 640px) calc((100vw - 80px) / 2), 86vw"
+                alt={project.imageAlt || `${project.title} website`}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-top"
+              />
+              {/* Keeps the browser bar and the labels readable on light screenshots */}
+              {/* Edges fade into the card colour, so a bright screenshot never leaves a light hairline
+                  along the frame that could shimmer while the card moves. */}
+              <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#0b1222]/60 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0b1222] via-[#0b1222]/55 to-transparent" />
+            </>
+          ) : (
+            <div className="absolute inset-0 grid-fade opacity-60" />
+          )}
+        </div>
         {/* Browser bar */}
         <div className="absolute top-3 left-3 right-3 flex items-center gap-2 rounded-full bg-black/45 border border-white/10 px-3 py-1.5">
           <span className="flex gap-1">
@@ -62,14 +94,16 @@ export default function WorkCard({ project, index = 0, className = '' }) {
             </span>
           )}
         </div>
-        {/* Monogram */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span
-            className="font-display font-bold text-[clamp(3.5rem,8vw,5.5rem)] tracking-[-0.06em] text-white/90 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-          >
-            {initials}
-          </span>
-        </div>
+        {/* Monogram, when there is no image */}
+        {!project.image && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span
+              className="font-display font-bold text-[clamp(3.5rem,8vw,5.5rem)] tracking-[-0.06em] text-white/90 drop-shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
+            >
+              {initials}
+            </span>
+          </div>
+        )}
         <span className="absolute bottom-3 left-4 right-12 truncate font-mono text-[10px] uppercase tracking-wider text-white/60">
           {project.category}
         </span>
@@ -118,5 +152,6 @@ export default function WorkCard({ project, index = 0, className = '' }) {
         </div>
       </div>
     </article>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { getProjects } from '@/lib/mongodb';
+import { toCardProject } from '@/lib/project-card';
 import ProjectsArchive from '@/components/sections/ProjectsArchive';
 import { pageMetadata } from '@/lib/seo';
 
@@ -11,6 +12,6 @@ export const metadata = pageMetadata({
 export const revalidate = 3600;
 
 export default async function ProjectsPage() {
-  const projects = await getProjects({ publishedOnly: true });
+  const projects = (await getProjects({ publishedOnly: true })).map(toCardProject);
   return <ProjectsArchive projects={projects} />;
 }

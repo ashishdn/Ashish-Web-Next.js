@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { getProjects } from '@/lib/mongodb';
+import { toCardProject } from '@/lib/project-card';
 import Section from '../ui/Section';
 import Reveal from '../ui/Reveal';
 import ProjectsCarousel from './ProjectsCarousel';
 
 export default async function Projects() {
-  const projects = await getProjects({ publishedOnly: true, featuredOnly: true });
+  const projects = (await getProjects({ publishedOnly: true, featuredOnly: true })).map(toCardProject);
 
   return (
     <Section

@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/admin-auth';
 import { getAdminProjects, getProjectsCollection, isMongoConfigured } from '@/lib/mongodb';
-import { normalizeProjectInput } from '@/lib/project-validation';
+import { ProjectValidationError, normalizeProjectInput } from '@/lib/project-validation';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +46,7 @@ export async function POST(request) {
     if (error?.code === 11000) {
       return Response.json({ error: 'That project URL is already in use.' }, { status: 409 });
     }
-    if (error instanceof SyntaxError || error.message?.includes('required')) {
+    if (error instanceof SyntaxError || error instanceof ProjectValidationError) {
       return Response.json({ error: error.message || 'Invalid project data.' }, { status: 400 });
     }
     console.error('Admin project create failed:', error);

@@ -18,6 +18,7 @@ import { getProjectBySlug, getProjects } from '@/lib/mongodb';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { pageMetadata } from '@/lib/seo';
+import { DETAIL_IMAGE, OG_IMAGE, cloudinaryImage, cloudinarySrcSet } from '@/lib/cloudinary-url';
 
 export const revalidate = 3600;
 
@@ -39,6 +40,9 @@ export async function generateMetadata({ params }) {
     title: project.seoTitle || project.title,
     description: project.seoDescription || project.description,
     path: `/projects/${project.slug}`,
+    image: project.image
+      ? { url: cloudinaryImage(project.image, OG_IMAGE), alt: project.imageAlt || project.title }
+      : undefined,
   });
 }
 
@@ -124,6 +128,24 @@ export default async function ProjectDetailPage({ params }) {
             )}
           </div>
         </div>
+
+        {/* Project screenshot */}
+        {project.image && (
+          <figure className="card-base p-2 sm:p-3 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-3xl shadow-2xs mb-10 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cloudinaryImage(project.image, `${DETAIL_IMAGE},w_1400`)}
+              srcSet={cloudinarySrcSet(project.image, DETAIL_IMAGE, [640, 1000, 1400, 2000])}
+              sizes="(min-width: 1400px) 1340px, 100vw"
+              alt={project.imageAlt || `${project.title} website`}
+              width={1440}
+              height={900}
+              fetchPriority="high"
+              decoding="async"
+              className="block w-full h-auto rounded-[20px]"
+            />
+          </figure>
+        )}
 
         {/* Verified Impact Metrics */}
         {project.metrics?.length > 0 && (

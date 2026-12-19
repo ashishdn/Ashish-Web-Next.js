@@ -82,10 +82,20 @@ export const viewport = {
   initialScale: 1,
 };
 
+// Hero entrance waits (max 0.8s) for the hero fonts, so text never swaps typeface and reflows mid-animation.
+// Runs before the body paints; stylesheets have loaded by then, so the @font-face rules are known.
+const fontsReadyScript = `(function(){var d=document.documentElement,f=document.fonts;function r(){d.classList.add('fonts-ready')}
+if(!f||!f.load){r();return}setTimeout(r,800);
+Promise.all([f.load('700 1em ${displayFont.style.fontFamily.replace(/'/g, "\\'")}'),f.load('400 1em ${sansFont.style.fontFamily.replace(/'/g, "\\'")}')]).then(r,r)})();`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`}>
+    <html lang="en" className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans antialiased selection:bg-[rgba(113,91,255,0.38)] selection:text-white">
+        <script dangerouslySetInnerHTML={{ __html: fontsReadyScript }} />
+        <noscript>
+          <style>{'.hero-in{animation:none!important}.svc-stack>.svc-card{opacity:1!important}'}</style>
+        </noscript>
         <SmoothScroll />
         <Header />
         <main className="flex-1 w-full">{children}</main>

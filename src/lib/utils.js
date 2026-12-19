@@ -16,12 +16,23 @@ export function formatDate(dateString) {
   });
 }
 
+const spotlightFrames = new WeakMap();
+
 /**
  * Pointer handler for elements using the `.spotlight` class.
+ * Batched to one style write per animation frame so fast mouse moves never cause extra work.
  */
 export function trackSpotlight(event) {
   const target = event.currentTarget;
-  const rect = target.getBoundingClientRect();
-  target.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-  target.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  const { clientX, clientY } = event;
+  if (spotlightFrames.has(target)) cancelAnimationFrame(spotlightFrames.get(target));
+  spotlightFrames.set(
+    target,
+    requestAnimationFrame(() => {
+      spotlightFrames.delete(target);
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${clientX - rect.left}px`);
+      target.style.setProperty('--my', `${clientY - rect.top}px`);
+    })
+  );
 }

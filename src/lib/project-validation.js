@@ -1,3 +1,8 @@
+import { isOwnCloudinaryImageUrl, isProjectImagePublicId } from '@/lib/cloudinary';
+
+/** Bad input from the admin form; API routes answer it with 400 and its message. */
+export class ProjectValidationError extends Error {}
+
 function cleanText(value, maxLength = 4000) {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : '';
 }
@@ -21,7 +26,7 @@ export function slugify(value) {
 
 export function normalizeProjectInput(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw new Error('Project data is required.');
+    throw new ProjectValidationError('Project data is required.');
   }
 
   const title = cleanText(input.title, 160);
@@ -31,15 +36,15 @@ export function normalizeProjectInput(input) {
   const siteUrl = cleanText(input.siteUrl, 500);
 
   if (!title || !category || !description || !slug) {
-    throw new Error('Title, category, description, and a valid slug are required.');
+    throw new ProjectValidationError('Title, category, description, and a valid slug are required.');
   }
 
   if (siteUrl) {
     try {
       const parsedUrl = new URL(siteUrl);
-      if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error();
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new ProjectValidationError();
     } catch {
-      throw new Error('Live website URL must be a valid http or https URL.');
+      throw new ProjectValidationError('Live website URL must be a valid http or https URL.');
     }
   }
 
@@ -57,6 +62,13 @@ export function normalizeProjectInput(input) {
     ? input.caseStudy
     : {};
 
+  // Only images uploaded to this site's Cloudinary folder are accepted.
+  const image = cleanText(input.image, 1000);
+  const imagePublicId = cleanText(input.imagePublicId, 300);
+  if (image && (!isOwnCloudinaryImageUrl(image) || !isProjectImagePublicId(imagePublicId))) {
+    throw new ProjectValidationError('Project image must be uploaded from the dashboard. Remove it and upload it again.');
+  }
+
   return {
     slug,
     title,
@@ -64,6 +76,9 @@ export function normalizeProjectInput(input) {
     siteUrl,
     demoDomain: cleanText(input.demoDomain, 240),
     description,
+    image,
+    imagePublicId: image ? imagePublicId : '',
+    imageAlt: image ? cleanText(input.imageAlt, 200) : '',
     technologies: cleanList(input.technologies, 24, 60),
     featured: Boolean(input.featured),
     published: input.published !== false,

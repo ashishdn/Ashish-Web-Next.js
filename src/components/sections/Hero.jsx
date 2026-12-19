@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -17,7 +17,7 @@ const ease = [0.16, 1, 0.3, 1];
  */
 const heroIn = (y, duration, delay = 0, scale = false) => ({
   '--hero-y': `${y}px`,
-  '--hero-scale': scale ? 0.97 : 1,
+  '--hero-scale': scale ? 0.985 : 1,
   '--hero-dur': `${duration}s`,
   '--hero-delay': `${delay}s`,
 });
@@ -259,7 +259,7 @@ export default function Hero() {
           {/* Left */}
           <div className="lg:col-span-7 min-w-0 relative z-10">
             <div
-              style={heroIn(12, 0.6, 0)}
+              style={heroIn(10, 1.0, 0)}
               className="hero-in flex flex-wrap items-center gap-x-4 gap-y-2 mb-8"
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-teal)] bg-[var(--accent-secondary-soft)] px-3 py-1.5 font-mono text-[11px] text-[var(--accent-secondary)]">
@@ -276,14 +276,14 @@ export default function Hero() {
             </div>
 
             <p
-              style={heroIn(12, 0.6, 0.05)}
+              style={heroIn(10, 1.0, 0.08)}
               className="hero-in font-mono text-xs sm:text-[13px] tracking-[0.2em] uppercase text-[var(--text-muted)] mb-4"
             >
               Ashish Kumar — Web Developer
             </p>
 
             <h1
-              style={heroIn(20, 0.8, 0.1)}
+              style={heroIn(14, 1.2, 0.16)}
               className="hero-in font-display font-bold text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[1.02] tracking-[-0.035em] text-[var(--text-primary)]"
             >
               <span className="sr-only">
@@ -297,7 +297,7 @@ export default function Hero() {
             </h1>
 
             <p
-              style={heroIn(16, 0.7, 0.25)}
+              style={heroIn(12, 1.1, 0.3)}
               className="hero-in mt-8 max-w-xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]"
             >
               I design and develop custom WordPress & Elementor websites, WooCommerce stores and modern
@@ -305,7 +305,7 @@ export default function Hero() {
             </p>
 
             <div
-              style={heroIn(16, 0.7, 0.35)}
+              style={heroIn(12, 1.1, 0.42)}
               className="hero-in mt-10 flex flex-wrap items-center gap-3"
             >
               <a
@@ -337,7 +337,7 @@ export default function Hero() {
           {/* Right */}
           <div
             className="hero-in lg:col-span-5"
-            style={heroIn(30, 0.9, 0.2, true)}
+            style={heroIn(18, 1.3, 0.24, true)}
           >
             <PortraitCard />
           </div>
@@ -345,7 +345,7 @@ export default function Hero() {
 
         {/* Stats strip */}
         <dl
-          style={heroIn(16, 0.7, 0.5)}
+          style={heroIn(12, 1.1, 0.55)}
           className="hero-in mt-20 lg:mt-24 grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--border-subtle)] border-y border-[var(--border-subtle)]"
         >
           {stats.map((stat) => (

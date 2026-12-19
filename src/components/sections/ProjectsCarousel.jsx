@@ -139,7 +139,7 @@ export default function ProjectsCarousel({ projects }) {
     <div>
       <div
         ref={trackRef}
-        className={`no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pb-3 pt-2 ${
+        className={`no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain pt-3 pb-14 -mb-11 ${
           dragging ? 'cursor-grabbing select-none' : 'md:cursor-grab'
         }`}
         tabIndex={0}

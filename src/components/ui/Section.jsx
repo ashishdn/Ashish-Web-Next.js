@@ -2,24 +2,9 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import Reveal from './Reveal';
 
-/**
- * Editorial section shell used across the homepage.
- * - layout="split": sticky numbered heading on the left, content on the right (desktop).
- * - layout="stacked": heading row on top (with optional `actions`), full-width content below.
- */
-export default function Section({
-  id,
-  number,
-  eyebrow,
-  title,
-  intro,
-  aside,
-  actions,
-  layout = 'split',
-  className = '',
-  children,
-}) {
-  const heading = (
+/** Eyebrow + heading + intro shared by every homepage section. */
+export function SectionTitle({ number, eyebrow, title, intro, layout = 'split' }) {
+  return (
     <>
       <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase text-[var(--text-muted)] mb-5">
         <span className="text-[var(--accent-secondary)] font-semibold">{number}</span>
@@ -43,6 +28,26 @@ export default function Section({
       )}
     </>
   );
+}
+
+/**
+ * Editorial section shell used across the homepage.
+ * - layout="split": sticky numbered heading on the left, content on the right (desktop).
+ * - layout="stacked": heading row on top (with optional `actions`), full-width content below.
+ */
+export default function Section({
+  id,
+  number,
+  eyebrow,
+  title,
+  intro,
+  aside,
+  actions,
+  layout = 'split',
+  className = '',
+  children,
+}) {
+  const heading = <SectionTitle number={number} eyebrow={eyebrow} title={title} intro={intro} layout={layout} />;
 
   return (
     <section

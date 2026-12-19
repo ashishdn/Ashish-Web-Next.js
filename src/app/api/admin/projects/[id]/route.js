@@ -1,7 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { ObjectId, getProjectsCollection, isMongoConfigured } from '@/lib/mongodb';
 import { isAdminAuthenticated, isSameOriginRequest } from '@/lib/admin-auth';
-import { normalizeProjectInput } from '@/lib/project-validation';
+import { ProjectValidationError, normalizeProjectInput } from '@/lib/project-validation';
+import { deleteProjectImage } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,12 +27,17 @@ export async function PUT(request, { params }) {
   try {
     const input = normalizeProjectInput(await request.json());
     const collection = await getProjectsCollection();
-    const result = await collection.updateOne(
+    // Read the previous image in the same step, so a replaced image can be removed.
+    const previous = await collection.findOneAndUpdate(
       { _id: new ObjectId(id) },
-      { $set: { ...input, updatedAt: new Date() } }
+      { $set: { ...input, updatedAt: new Date() } },
+      { returnDocument: 'before', projection: { imagePublicId: 1 } }
     );
-    if (!result.matchedCount) {
+    if (!previous) {
       return Response.json({ error: 'Project was not found.' }, { status: 404 });
+    }
+    if (previous.imagePublicId && previous.imagePublicId !== input.imagePublicId) {
+      await deleteProjectImage(previous.imagePublicId);
     }
     revalidatePath('/', 'layout');
     return Response.json({ ok: true, slug: input.slug });
@@ -39,7 +45,7 @@ export async function PUT(request, { params }) {
     if (error?.code === 11000) {
       return Response.json({ error: 'That project URL is already in use.' }, { status: 409 });
     }
-    if (error instanceof SyntaxError || error.message?.includes('required')) {
+    if (error instanceof SyntaxError || error instanceof ProjectValidationError) {
       return Response.json({ error: error.message || 'Invalid project data.' }, { status: 400 });
     }
     console.error('Admin project update failed:', error);
@@ -63,10 +69,14 @@ export async function DELETE(request, { params }) {
 
   try {
     const collection = await getProjectsCollection();
-    const result = await collection.deleteOne({ _id: new ObjectId(id) });
-    if (!result.deletedCount) {
+    const deleted = await collection.findOneAndDelete(
+      { _id: new ObjectId(id) },
+      { projection: { imagePublicId: 1 } }
+    );
+    if (!deleted) {
       return Response.json({ error: 'Project was not found.' }, { status: 404 });
     }
+    await deleteProjectImage(deleted.imagePublicId);
     revalidatePath('/', 'layout');
     return Response.json({ ok: true });
   } catch (error) {

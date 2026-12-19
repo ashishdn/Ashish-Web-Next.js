@@ -1,6 +1,9 @@
 ﻿@import "tailwindcss";
 @import "lenis/dist/lenis.css";
 
+/* Desktop screens tall enough for pinned horizontal-scroll sections (keep in sync with PIN_QUERY in Services.jsx) */
+@custom-variant pin (@media (min-width: 1024px) and (min-height: 680px));
+
 /* One smooth motion language for every hover / transition utility */
 @theme {
   --default-transition-duration: 320ms;
@@ -218,6 +221,91 @@ h1, h2, h3, h4 {
   }
 }
 
+/* Project cards: the outer .group is the stable hover target, the card lifts inside it and the
+   screenshot zooms on its own GPU layer, so nothing re-rasterises or flickers mid-transition. */
+.work-card,
+.work-card-shadow {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.9s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.6s ease;
+}
+.work-card {
+  will-change: transform;
+}
+/* Shadow lives on its own layer and only fades, so the card is never repainted mid-hover */
+.work-card-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 26px 48px -26px rgba(113, 91, 255, 0.45);
+}
+.work-card-media {
+  isolation: isolate;
+  transform: translateZ(0);
+}
+.work-card-zoom {
+  transform: translateZ(0) scale(1);
+  transform-origin: 50% 35%;
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: transform 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+@media (hover: hover) {
+  .group:hover > .work-card,
+  .group:hover > .work-card-shadow {
+    transform: translate3d(0, -4px, 0);
+  }
+  .group:hover > .work-card-shadow {
+    opacity: 1;
+  }
+  .group:hover .work-card-zoom {
+    transform: translateZ(0) scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-card,
+  .work-card-shadow,
+  .work-card-zoom {
+    transition: none;
+  }
+}
+
+/* Services on desktop: until the scroll-driven stack is ready, show only the first card
+   (otherwise the last card, which sits on top of the stack, would flash first). */
+@media (min-width: 1024px) and (min-height: 680px) {
+  .svc-stack:not(.is-ready) > .svc-card:not(:first-child) {
+    opacity: 0;
+  }
+}
+
+/* Services on mobile/tablet: stacked cards slide in from alternating sides as they enter the screen.
+   `.svc-animate` is added by JS, so without JavaScript the cards are simply visible. */
+@media not all and (min-width: 1024px) and (min-height: 680px) {
+  .svc-animate > .svc-card {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0);
+    transition:
+      opacity 0.9s cubic-bezier(0.33, 1, 0.68, 1) var(--svc-delay, 0s),
+      transform 1.1s cubic-bezier(0.33, 1, 0.68, 1) var(--svc-delay, 0s);
+  }
+  .svc-animate > .svc-card:nth-child(even) {
+    transform: translate3d(48px, 0, 0);
+  }
+  .svc-animate > .svc-card.is-in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-animate > .svc-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* Infinite marquee */
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -254,8 +342,18 @@ h1, h2, h3, h4 {
     transform: none;
   }
 }
+/* Soft ease-out (no sudden leap at the start); held until the fonts are ready (see layout.js) */
 .hero-in {
-  animation: hero-in var(--hero-dur, 0.7s) cubic-bezier(0.16, 1, 0.3, 1) var(--hero-delay, 0s) both;
+  animation: hero-in var(--hero-dur, 1.1s) cubic-bezier(0.33, 1, 0.68, 1) var(--hero-delay, 0s) both;
+  backface-visibility: hidden;
+}
+html:not(.fonts-ready) .hero-in {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-in {
+    animation: none;
+  }
 }
 
 /* Hero chips: GPU-composited float so the card and its text never shake. */
